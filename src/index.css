@@ -1,0 +1,70 @@
+:root {
+  /* Matte near-black stack. Nothing here is translucent or luminous. */
+  --bg: #08080a;
+  --rail: #0a0a0d;
+  --panel: #0c0c10;
+  --raise: #131318;
+  --raise-hi: #1a1a21;
+  --line: #1c1c22;
+  --line-hi: #2b2b34;
+
+  --fg: #e9e9ef;
+  --dim: #8a8a97;
+  --faint: #565663;
+
+  /* One accent, used only for state and the primary action. */
+  --accent: #c2334f;
+  --accent-hi: #e04a66;
+  --good: #6ee7a8;
+  --warn: #ff8a8a;
+
+  /* Kinetics — molas de movimento da interface (só transform/opacity + cor). */
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-settle: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+
+  --r1: 5px;
+  --r2: 7px;
+  --r3: 10px;
+
+  color-scheme: dark;
+  font-family: system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  user-select: none;
+  overflow: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-hi);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--faint);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

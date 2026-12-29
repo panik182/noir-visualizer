@@ -1,0 +1,1381 @@
+/* Noir Visualizer — matte near-black field, one restrained accent.
+   The preview owns the screen; every control is defined by surface and border,
+   never by glow. */
+
+/* ------------------------------------------------------------ tela inicial */
+
+.setup {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.setup h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------------ chassi */
+
+.app {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  white-space: nowrap;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-right: var(--s2);
+  margin-right: var(--s1);
+  border-right: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.brand svg {
+  color: var(--accent);
+}
+
+.topbar .project-name {
+  flex: 0 1 16rem;
+  width: 16rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r1);
+  padding: 0.32rem 0.5rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+}
+.topbar .project-name:hover {
+  border-color: var(--line);
+}
+.topbar .project-name:focus-visible {
+  border-color: var(--line-hi);
+  background: var(--raise);
+  outline: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.formats {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  overflow: hidden;
+}
+.formats button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.formats button.on {
+  background: var(--raise-hi);
+  color: var(--fg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 74px 306px minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ trilha */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s2) 0.4rem;
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+.rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: var(--r2);
+  background: transparent;
+  color: var(--faint);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.rail button:hover {
+  color: var(--dim);
+  background: var(--raise);
+}
+.rail button.on {
+  color: var(--fg);
+  background: var(--raise);
+  border-color: var(--line-hi);
+}
+.rail button.on svg {
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ painel */
+
+.panel {
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.panel-head {
+  padding: var(--s2) var(--s3) 0;
+}
+
+.group {
+  border-bottom: 1px solid var(--line);
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: var(--s3);
+}
+.group-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem var(--s3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.group-title.static {
+  cursor: default;
+}
+button.group-title:hover {
+  color: var(--fg);
+}
+.chev {
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  transition: transform 0.3s var(--motion-spring);
+}
+.chev.open {
+  transform: rotate(90deg);
+}
+.group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0 var(--s3) var(--s3);
+}
+
+/* ---------------------------------------------------------------- controles */
+
+.ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.ctl-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+.ctl-label b {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ctl-label em {
+  font-style: normal;
+  font-size: 0.66rem;
+  color: var(--faint);
+}
+.ctl-label em.warn {
+  color: var(--warn);
+}
+
+/*
+ * One control per row. Side by side the sliders end up a couple of centimetres
+ * wide, which is not enough travel to land on a value.
+ */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.range-row input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.range-row .num {
+  width: 3.4rem;
+  flex: none;
+  padding: 0.22rem 0.3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  -moz-appearance: textfield;
+}
+.range-row .num::-webkit-outer-spin-button,
+.range-row .num::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.range-row .unit {
+  font-size: 0.68rem;
+  color: var(--faint);
+  width: 1.5rem;
+}
+
+input[type='range'] {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-hi);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 3px;
+  background: var(--fg);
+  border: 0;
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  background: #fff;
+}
+input[type='range']:active::-webkit-slider-thumb {
+  background: var(--accent-hi);
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  overflow: hidden;
+}
+.segmented button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--raise);
+  color: var(--dim);
+  font-size: 0.72rem;
+  padding: 0.32rem 0.2rem;
+  border-right: 1px solid var(--line);
+}
+.segmented button:last-child {
+  border-right: 0;
+}
+.segmented button:hover {
+  color: var(--fg);
+}
+.segmented button.on {
+  background: var(--raise-hi);
+  color: var(--fg);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+/* Kinetics — seletores compactos confirmam a escolha com um pop de mola. */
+.segmented button.on,
+.tabs button.on,
+.formats button.on,
+button.toggle.on {
+  animation: noir-pop 0.4s var(--motion-spring);
+}
+@keyframes noir-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.switch {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.switch .ctl-label {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch .track {
+  flex: none;
+  width: 30px;
+  height: 17px;
+  border-radius: 9px;
+  background: var(--raise-hi);
+  border: 1px solid var(--line-hi);
+  position: relative;
+}
+.switch .track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--faint);
+  transition:
+    transform 0.18s var(--motion-glide),
+    background 0.18s var(--motion-glide);
+}
+.switch input:checked + .track {
+  background: color-mix(in srgb, var(--accent) 35%, var(--raise-hi));
+  border-color: var(--accent);
+}
+.switch input:checked + .track::after {
+  transform: translateX(13px);
+  background: var(--fg);
+}
+.switch input:focus-visible + .track {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
+}
+
+.swatch-row {
+  display: flex;
+  gap: 0.4rem;
+}
+.swatch-row input[type='color'] {
+  flex: none;
+  width: 2.1rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 1px solid var(--line-hi);
+  border-radius: var(--r1);
+  background: transparent;
+  cursor: pointer;
+}
+.swatch-row .hex {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-field {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.time-field input {
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.time-field i {
+  color: var(--faint);
+  font-style: normal;
+}
+
+input,
+textarea,
+select {
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  padding: 0.32rem 0.42rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--fg);
+  width: 100%;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  line-height: 1.35;
+}
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--line-hi);
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+.scrub:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 1px;
+  border-color: var(--line-hi);
+}
+
+/* ------------------------------------------------------------------ abas */
+
+.tabs {
+  display: flex;
+  padding: 0 var(--s3);
+  border-bottom: 1px solid var(--line);
+  gap: 0.15rem;
+}
+.tabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 0.76rem;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 2px solid transparent;
+}
+.tabs button:hover {
+  color: var(--fg);
+}
+.tabs button.on {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- botões */
+
+button {
+  background: var(--raise);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  padding: 0.36rem 0.7rem;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  /* Kinetics — padrão físico único: cores deslizam em glide, o corpo é mola. */
+  transition:
+    color 0.16s var(--motion-glide),
+    background-color 0.16s var(--motion-glide),
+    border-color 0.16s var(--motion-glide),
+    box-shadow 0.16s var(--motion-glide),
+    transform 0.45s var(--motion-spring);
+}
+button:hover:not(:disabled) {
+  border-color: var(--line-hi);
+  background: var(--raise-hi);
+}
+/* Pressão: desce rápido, volta com mola. Links e títulos-sanfona não afundam. */
+button:active:not(:disabled):not(.link):not(.group-title) {
+  transform: scale(0.95);
+  transition:
+    color 0.16s var(--motion-glide),
+    background-color 0.16s var(--motion-glide),
+    border-color 0.16s var(--motion-glide),
+    box-shadow 0.16s var(--motion-glide),
+    transform 0.08s ease-out;
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hi);
+  border-color: var(--accent-hi);
+}
+button.wide {
+  width: 100%;
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-hi);
+  text-decoration: underline;
+  font-size: inherit;
+}
+button.toggle {
+  width: 2.2rem;
+  text-align: center;
+}
+button.toggle.on {
+  background: var(--raise-hi);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.btn-row.end {
+  justify-content: flex-end;
+  margin-top: 0.3rem;
+}
+
+/* ------------------------------------------------------------------ textos */
+
+.hint {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+.file {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.ok {
+  color: var(--good);
+  font-size: 0.78rem;
+  margin: 0;
+}
+.bad {
+  color: var(--warn);
+  font-size: 0.78rem;
+  margin: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  font-size: 0.66rem;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.facts dd {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ passos */
+
+.steps {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.steps button {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.42rem 0.4rem;
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+}
+.steps button:hover {
+  background: var(--raise);
+}
+.steps button.on {
+  background: var(--raise);
+  border-color: var(--line-hi);
+}
+.steps b {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-hi);
+  color: var(--dim);
+  font-size: 0.64rem;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+.steps button.on b {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.steps span {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78rem;
+}
+.steps em {
+  font-style: normal;
+  font-size: 0.66rem;
+  color: var(--faint);
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+.preset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+}
+.preset span {
+  font-size: 0.8rem;
+}
+.preset em {
+  font-style: normal;
+  font-size: 0.62rem;
+  line-height: 1.3;
+  color: var(--faint);
+}
+
+/* ------------------------------------------------------------------ listas */
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--r1);
+  padding-right: 0.2rem;
+}
+.item.on {
+  background: var(--raise);
+  border-color: var(--accent);
+}
+.item-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  padding: 0.34rem 0.45rem;
+}
+.item-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item-name .dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.item-actions {
+  display: flex;
+  gap: 1px;
+}
+.item-actions button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--faint);
+  padding: 0.1rem 0.3rem;
+  font-size: 0.72rem;
+}
+.item-actions button:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--raise-hi);
+}
+.add {
+  margin-top: 0.25rem;
+  background: transparent;
+  border-style: dashed;
+  color: var(--dim);
+}
+
+/* --------------------------------------------------------- abas de formato */
+
+.scene-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.scene-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.scene-tab {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+.scene-tab.on {
+  border-bottom-color: var(--accent);
+}
+.scene-tab > button:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.5rem 0.55rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.scene-tab.on > button:first-child {
+  color: var(--fg);
+}
+.scene-tab > button:first-child:hover {
+  color: var(--fg);
+}
+.scene-tab b {
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.scene-tab.on b {
+  color: var(--accent-hi);
+}
+.scene-tab span {
+  font-size: 0.8rem;
+}
+.scene-tab .close {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  padding: 0.1rem 0.3rem;
+  font-size: 0.68rem;
+  visibility: hidden;
+}
+.scene-tab:hover .close,
+.scene-tab.on .close {
+  visibility: visible;
+}
+.scene-tab .close:hover {
+  color: var(--warn);
+  background: transparent;
+}
+
+.scene-add {
+  align-self: center;
+  border: 1px dashed var(--line-hi);
+  background: transparent;
+  color: var(--dim);
+  padding: 0.15rem 0.5rem;
+  margin-left: 0.3rem;
+  line-height: 1.2;
+}
+
+.zoom {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  overflow: hidden;
+}
+.zoom button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dim);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid var(--line);
+}
+.zoom button:last-child {
+  border-right: 0;
+}
+.zoom button:hover {
+  color: var(--fg);
+}
+.zoom button.on {
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------------- palco */
+
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Both are needed: without min-height a tall frame grows the stage and
+     pushes the transport out of the window instead of being scaled to fit. */
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: var(--bg);
+}
+
+.canvas-wrap {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--s4);
+  overflow: auto;
+}
+/* The canvas is sized in JS to the fitted frame, so the box always matches the
+   picture exactly — no stretching, no cropping, whatever the aspect ratio. */
+.canvas-hold {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+.canvas-wrap canvas {
+  display: block;
+  border-radius: 2px;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 55%);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0.55rem var(--s4);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.play {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.time {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.time.dim {
+  color: var(--faint);
+}
+
+/* Signature: the track's own energy, so the drops are findable at a glance. */
+.scrub {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: var(--r1);
+  background: var(--raise);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.scrub canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scrub .trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  pointer-events: none;
+}
+.scrub .cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent-hi);
+  pointer-events: none;
+}
+
+.error-bar {
+  position: absolute;
+  left: var(--s4);
+  right: var(--s4);
+  bottom: 4.2rem;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--r2);
+  background: #24101300;
+  background: #241013;
+  border: 1px solid #5a2028;
+  color: #ffb4b4;
+  font-size: 0.78rem;
+}
+
+/* ------------------------------------------------------------------ modal */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 70%);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.modal {
+  width: 25rem;
+  max-width: calc(100vw - 2rem);
+  background: var(--panel);
+  border: 1px solid var(--line-hi);
+  border-radius: var(--r3);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 65%);
+}
+.modal h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch .track::after {
+    transition: none;
+  }
+  button {
+    transition: none;
+  }
+  .chev {
+    transition: none;
+  }
+  .segmented button.on,
+  .tabs button.on,
+  .formats button.on,
+  button.toggle.on {
+    animation: none;
+  }
+}
+
+.demo-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--r1);
+  background: rgb(0 0 0 / 55%);
+  border: 1px solid var(--line-hi);
+  color: var(--dim);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Um trecho próprio aparece na aba, para a diferença de duração ficar óbvia. */
+.scene-tab i {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  border: 1px solid var(--line-hi);
+  border-radius: 3px;
+  padding: 0 0.22rem;
+}
+
+.ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ranges div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ranges dt {
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+.ranges dt b {
+  font-size: 0.66rem;
+  color: var(--faint);
+  font-weight: 500;
+}
+.ranges dd {
+  margin: 0;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- playlist */
+
+.tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tracks li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.2rem 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.tracks li:last-child {
+  border-bottom: 0;
+}
+.tracks b {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-hi);
+  color: var(--dim);
+  font-size: 0.62rem;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+}
+.tracks span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78rem;
+  overflow: hidden;
+}
+.tracks span > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tracks em {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+/* --------------------------------------------------------------- histórico */
+
+.history {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.history button {
+  width: 2rem;
+  padding: 0.28rem 0;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* ------------------------------------------------- marcas na linha do tempo */
+
+/* Troca de faixa e início de verso, para achar o lugar sem tocar até lá. */
+.scrub .mark {
+  position: absolute;
+  width: 1px;
+  pointer-events: none;
+}
+.scrub .mark.track {
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.scrub .mark.lyric {
+  bottom: 0;
+  height: 7px;
+  background: color-mix(in srgb, var(--accent-hi) 70%, transparent);
+}
+
+/* ------------------------------------------------------------ meus presets */
+
+.saved {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.saved li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.saved li button:last-child {
+  flex: none;
+  width: 1.9rem;
+  padding: 0.28rem 0;
+  color: var(--faint);
+}
+.saved-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------- playlist e capítulos */
+
+.tracks .track-name {
+  width: 100%;
+  min-width: 0;
+  padding: 0.1rem 0.25rem;
+  margin-left: -0.25rem;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+}
+.tracks .track-name:hover {
+  border-color: var(--line);
+}
+.tracks .track-name:focus-visible {
+  background: var(--raise);
+}
+
+textarea.chapters {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  user-select: text;
+  resize: vertical;
+}
+
+/* ---------------------------------------------------------- texto dinâmico */
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tokens button {
+  padding: 0.12rem 0.4rem;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.68rem;
+  color: var(--dim);
+}
+
+/* ------------------------------------------------------------------- letra */
+
+.lyric-paste {
+  resize: vertical;
+  min-height: 8rem;
+  user-select: text;
+}
+
+.sync-now {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--r2);
+  background: var(--raise);
+  border: 1px solid var(--line-hi);
+  border-left: 2px solid var(--accent);
+}
+.sync-now span {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.sync-now b {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lyric-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.lyric {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.15rem;
+  border-radius: var(--r1);
+  border-left: 2px solid transparent;
+}
+.lyric.now {
+  background: var(--raise);
+  border-left-color: var(--fg);
+}
+.lyric.next {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-left-color: var(--accent);
+}
+.lyric-go {
+  flex: none;
+  width: 1.6rem;
+  padding: 0.18rem 0;
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+.lyric .clock {
+  flex: none;
+  width: 4.1rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.lyric .lyric-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.76rem;
+}
+.lyric .item-actions button {
+  width: 1.45rem;
+}
+
+/* ------------------------------------------------- recuperação e soltar */
+
+/* Over the preview rather than in the stage grid, so the rows never shift. */
+.recovery {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s4);
+  right: var(--s4);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--r2);
+  background: var(--raise-hi);
+  border: 1px solid var(--line-hi);
+  font-size: 0.8rem;
+  color: var(--dim);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.recovery span {
+  flex: 1;
+}
+
+.canvas-wrap {
+  position: relative;
+}
+.drop-hint {
+  position: absolute;
+  inset: var(--s4);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r3);
+  background: rgb(8 8 10 / 82%);
+  color: var(--fg);
+  font-size: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Cores do meio de um degradê, cada uma com o botão de tirar. */
+.stop-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.stop-row .ctl {
+  flex: 1;
+}
+.stop-row > button {
+  flex: none;
+  width: 1.9rem;
+  padding: 0.28rem 0;
+  color: var(--faint);
+}

@@ -1,0 +1,15 @@
+FFmpeg 8.0.1 (essentials build, gyan.dev)
+
+Este programa acompanha o Noir Visualizer sem nenhuma alteracao. E um
+executavel separado, que o Noir chama pela linha de comando. Nao faz parte do
+Noir e tem licenca propria: GNU GPL versao 3 (texto completo em LICENSE.txt).
+
+Codigo-fonte do FFmpeg 8.0.1:
+  https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz
+Origem desta build e lista das bibliotecas incluidas, com suas versoes:
+  https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1
+  https://www.gyan.dev/ffmpeg/builds/
+Codigo-fonte do x264:
+  https://code.videolan.org/videolan/x264
+
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
